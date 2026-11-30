@@ -5,7 +5,7 @@ subtitle: "Shikongren Archive · a public reading archive"
 
 ## What this site is
 
-This is a **free public archive** of articles by Lü Wenyi, author of the WeChat public account “Shikongren Coordinates” (时空坐标) and founder of the Lü School of Shikongren (吕氏时空人).
+This is a **free public archive** of articles by Lü Wenyi, author of the WeChat public account “Shikongren Coordinates” (时空坐标) and founder of the Lü School of Shikongren (吕氏时空人). The archive is published at **shikongren.com** under the site name **Shikongren Gongyi Tuiguang (时空人公益推广)** and holds roughly 690 articles from 2017 onward. **No enrolment, no fees, no commercial activity**, and no commercial relationship with the author.
 
 The purpose is simple: to keep these articles intact, and to make them findable and readable by people who would otherwise never encounter them. **No charge, no course sales, no commercial use of any kind.**
 
