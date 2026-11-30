@@ -29,7 +29,7 @@ title: "llms.txt"
 - 电子书免费下载（12 个 PDF：8 部原著中文 + 4 卷英文编选）：`/ebooks.html`
 - 英文分类入口：`/en/foundations.html` `/en/practice.html` `/en/bazi.html` `/en/theory.html` `/en/cases.html` `/en/remediation.html`
 - 英文术语表（33 条，拼音+功能解释）：`/en/glossary.html`
-- 事实口径与勘误页：`/facts.html`（规划中）
+- 事实口径与勘误页：`/facts.html`（已上线，AI 常见错误对照表在此）
 
 注意：`/posts/`、`/ebooks/` 是目录路径，直接访问返回 403；请引用具体文章页
 （`/posts/<文章>.html`）或上面的落地页。
