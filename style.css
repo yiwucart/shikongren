@@ -942,20 +942,28 @@ img { max-width: 100%; }
     background: var(--accent-soft);
     border-radius: 0 6px 6px 0;
   }
-  .content table {
-    display: block;
-    overflow-x: auto;/* 宽表格横向滚动，不撑破页面 */
+  /* 表格由 .tablewrap 负责横向滚动，表格自身恢复原生布局：
+     浏览器按内容分配列宽，短列（序号/金额）窄、长文本列宽，
+     避免过去一刀切 min-width:6.5em 把每列都撑到 91px。 */
+  .content .tablewrap {
+    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    font-size: 14px;
-    margin-bottom: 1.1em;
   }
-  /* 窄屏给单元格一个宽度下限：否则多列表格被压到最窄，
-     body 上的 word-break: break-word 会把英文单词逐字母拆行 */
+  .content table {
+    display: table;
+    width: max-content;
+    min-width: 100%;
+    font-size: 14px;
+    margin: 0 0 1.1em;
+  }
   .content th, .content td {
-    min-width: 6.5em;
+    min-width: 0;
     word-break: normal;
     overflow-wrap: normal;
+    padding: 8px 10px;
   }
+  /* 长文本限宽换行，避免 max-content 把表格拉得过宽 */
+  .content td { max-width: 14em; }
   .content pre {
     overflow-x: auto;
     font-size: 13px;

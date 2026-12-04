@@ -1480,6 +1480,11 @@ def build_post_html(a, by_cat, lang):
     slugq = urllib.parse.quote(a['slug'] + '.html', safe='/-.')
     # 英文正文挂术语表锚点；简繁两站不碰
     _content = md_to_html(a['body'], img_prefix=pfx)
+    # 文章正文表格包一层横向滚动容器：让表格在手机上保留原生列宽分配，
+    # 由容器负责横向滚动，避免单元格被一刀切 min-width 挤成竖排
+    if '<table>' in _content:
+        _content = _content.replace('<table>', '<div class="tablewrap"><table>')
+        _content = _content.replace('</table>', '</table></div>')
     if lang.get('code') == 'en':
         _content = with_glossary(_content, a['slug'])
     return POST_TPL.format(
