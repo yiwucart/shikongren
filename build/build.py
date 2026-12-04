@@ -2726,8 +2726,14 @@ def build_one_lang(lang, settings):
             f.write(build_post_html(a, by_cat, lang))
 
     # 数字短链：中文 slug percent-encode 后 URL 很长，分享不便。
-    # 每篇生成 /p/<编号>.html 纯跳转页；原 URL / canonical / sitemap 均不变。
+    # 每篇生成 /p/<编号>.html；原 URL / canonical / sitemap 均不变。
     # 仅简体主站生成，避免 /tc/p/ /en/p/ 多套短链造成混淆。
+    #
+    # 跳转由 nginx 的 map + `return 301` 完成（SEO 权重完整传递），
+    # 这里生成两份产物：
+    #   1) data/shortlinks.map  —— nginx include 的映射文件（编号→目标 URL）
+    #   2) p/<编号>.html        —— 静态兜底页（meta refresh + JS），
+    #                               万一 nginx 规则缺失仍能跳转，不至于 404
     if not lang['dir']:
         p_dir = os.path.join(out_dir, 'p')
         os.makedirs(p_dir, exist_ok=True)
@@ -2738,11 +2744,16 @@ def build_one_lang(lang, settings):
             mm = re.search(r'-(\d+)$', a['slug'])
             if mm:
                 num_count[mm.group(1)] += 1
+        # nginx rewrite 规则（部署到 /www/server/panel/vhost/nginx/shortlink_rewrite.inc）
+        rewrite_lines = ['# 数字短链 301 rewrite规则，由 build.py 生成，勿手改。']
         for a in arts:
             m = re.search(r'-(\d+)$', a['slug'])
             if not m or num_count[m.group(1)] > 1:
                 continue
+            num = m.group(1)
             target = '/posts/' + urllib.parse.quote(a['slug'] + '.html', safe='/-.')
+            # 301 到原文；目标用完整 URL，SEO 权重完整传递
+            rewrite_lines.append('rewrite ^/p/%s\\.html$ https://www.shikongren.com%s permanent;' % (num, target))
             q = htmllib.escape(target, quote=True)
             short_html = (
                 '<!doctype html>\n<html lang="zh-CN">\n<head>\n'
@@ -2755,9 +2766,16 @@ def build_one_lang(lang, settings):
                 '<script>location.replace(%s);</script>\n'
                 '</body>\n</html>\n'
             ) % (q, q, json.dumps(target, ensure_ascii=False))
-            with open(os.path.join(p_dir, m.group(1) + '.html'), 'w',
+            with open(os.path.join(p_dir, num + '.html'), 'w',
                       encoding='utf-8', newline='\n') as f:
                 f.write(short_html)
+        # 输出两份：站点根目录的 map（兼容旧部署）+ 供部署同步的 rewrite 文件
+        with open(os.path.join(out_dir, 'shortlinks.map'), 'w',
+                  encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(rewrite_lines) + '\n')
+        with open(os.path.join(out_dir, 'shortlink_rewrite.inc'), 'w',
+                  encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(rewrite_lines) + '\n')
 
     with open(os.path.join(data_dir, 'articles.json'), 'w', encoding='utf-8') as f:
         json.dump(arts, f, ensure_ascii=False, indent=1)
