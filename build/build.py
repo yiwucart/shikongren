@@ -22,7 +22,7 @@ import os
 import re
 import sys
 import json
-import html
+import html as htmllib
 import time
 import datetime
 import urllib.parse
@@ -514,7 +514,7 @@ def ebook_chip(lang):
 
 
 def esc(s):
-    return html.escape(str(s or ''), quote=True)
+    return htmllib.escape(str(s or ''), quote=True)
 
 
 def read_text(p):
@@ -2724,6 +2724,40 @@ def build_one_lang(lang, settings):
         with open(os.path.join(posts_out, a['slug'] + '.html'), 'w',
                   encoding='utf-8', newline='\n') as f:
             f.write(build_post_html(a, by_cat, lang))
+
+    # 数字短链：中文 slug percent-encode 后 URL 很长，分享不便。
+    # 每篇生成 /p/<编号>.html 纯跳转页；原 URL / canonical / sitemap 均不变。
+    # 仅简体主站生成，避免 /tc/p/ /en/p/ 多套短链造成混淆。
+    if not lang['dir']:
+        p_dir = os.path.join(out_dir, 'p')
+        os.makedirs(p_dir, exist_ok=True)
+        # 站点历史数据里有重复编号（如 689 对应两篇不同文章），
+        # 数字短链无法区分，直接跳过，避免指向歧义。
+        num_count = collections.Counter()
+        for a in arts:
+            mm = re.search(r'-(\d+)$', a['slug'])
+            if mm:
+                num_count[mm.group(1)] += 1
+        for a in arts:
+            m = re.search(r'-(\d+)$', a['slug'])
+            if not m or num_count[m.group(1)] > 1:
+                continue
+            target = '/posts/' + urllib.parse.quote(a['slug'] + '.html', safe='/-.')
+            q = htmllib.escape(target, quote=True)
+            short_html = (
+                '<!doctype html>\n<html lang="zh-CN">\n<head>\n'
+                '<meta charset="utf-8">\n'
+                '<meta name="robots" content="noindex,nofollow">\n'
+                '<meta http-equiv="refresh" content="0;url=%s">\n'
+                '<title>正在打开文章…</title>\n</head>\n'
+                '<body style="font-family:sans-serif;text-align:center;padding:3em">\n'
+                '<p>正在打开文章… <a href="%s">点此进入</a></p>\n'
+                '<script>location.replace(%s);</script>\n'
+                '</body>\n</html>\n'
+            ) % (q, q, json.dumps(target, ensure_ascii=False))
+            with open(os.path.join(p_dir, m.group(1) + '.html'), 'w',
+                      encoding='utf-8', newline='\n') as f:
+                f.write(short_html)
 
     with open(os.path.join(data_dir, 'articles.json'), 'w', encoding='utf-8') as f:
         json.dump(arts, f, ensure_ascii=False, indent=1)
